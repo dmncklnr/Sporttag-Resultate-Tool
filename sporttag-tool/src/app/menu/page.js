@@ -55,7 +55,7 @@ export default function Menu() {
                   <PieChart size={40} className="text-green-600" />
                 </div>
                 <p className="mt-4 text-lg text-gray-700 font-medium text-center">
-                  Ergebnisse / <br /> Rangliste
+                  Resultate eintragen
                 </p>
               </div>
             </Link>

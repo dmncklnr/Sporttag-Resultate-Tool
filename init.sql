@@ -223,69 +223,353 @@ CREATE TABLE public.students (
 
 ALTER TABLE ONLY public.results ALTER COLUMN id SET DEFAULT nextval('public.results_id_seq'::regclass);
 
-
---
--- Data for Name: grades_table; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.grades_table (id, points_min, grade, age_category, gender, average_points_per_category) FROM stdin;
-66e0d15b-85b7-4920-ad3f-38eca8a1190e	48	2	-15	maennlich	8
-a649c863-c6b9-4cdc-aea1-4628a07726d8	84	2.5	-15	maennlich	14
-14fa1880-890a-49c4-a2c7-65f6991b7b17	120	3	-15	maennlich	20
-67073076-c39c-4992-8301-77c89057fb63	156	3.5	-15	maennlich	26
-7b9b0f08-0050-4385-8ab7-e8e6071579ff	192	4	-15	maennlich	32
-5025b14c-6c25-44df-b031-7f3f8ea5f91a	228	4.5	-15	maennlich	38
-e363c78d-8c7b-4900-ad40-99b7f9504628	264	5	-15	maennlich	44
-68a97e4e-74cc-4de9-8a00-a2be80bacf04	300	5.5	-15	maennlich	50
-4f609692-8efc-4a43-8266-da4164908b88	336	6	-15	maennlich	56
-b20df3d0-7c28-4e67-ae8d-015ae83014ad	36	2	16-17	maennlich	6
-090806e2-1188-40ba-b19c-a26c1531b8da	72	2.5	16-17	maennlich	12
-66e4ef52-3893-4cbb-99c5-0fb573355fa4	108	3	16-17	maennlich	18
-b3a05656-3d66-4a17-a107-aad1da693ca4	150	3.5	16-17	maennlich	25
-eefd911f-6560-4423-9d58-22005f9d6e55	192	4	16-17	maennlich	32
-dc790323-8b7c-4357-a341-8500e3a6b5c5	234	4.5	16-17	maennlich	39
-67820b0a-12fe-427f-97d6-86d7bc8eaf11	276	5	16-17	maennlich	46
-38570393-8db5-4e8f-94e7-35ca7f929074	318	5.5	16-17	maennlich	53
-2e3b7edd-fb0b-4d20-8164-5ec4228ed2d8	360	6	16-17	maennlich	60
-e215d689-fe85-4c80-99b4-c87d60f5487c	36	2	18+	maennlich	6
-7f6f2835-a8ae-4efd-adcf-0571b2fe00b0	72	2.5	18+	maennlich	12
-f6830af0-6291-418b-8138-c6c790fba900	108	3	18+	maennlich	18
-9d873fe0-f386-4edb-abc7-0174f30f5149	156	3.5	18+	maennlich	26
-f8210142-e871-4ffa-8db2-ec2d7c359198	204	4	18+	maennlich	34
-d874ef8d-c447-4347-a5c9-e8d552df0b4e	252	4.5	18+	maennlich	42
-72b441e2-e345-46d2-b87a-e28843f3c0a1	300	5	18+	maennlich	50
-4ffcf3cf-9151-464c-995a-f2c22a97e3d3	348	5.5	18+	maennlich	58
-24bb7f32-392b-4312-84f6-929659220674	396	6	18+	maennlich	66
-8279db80-6d6a-4497-9057-a36c5431fe7f	36	2	-15	weiblich	6
-ddc4dcbb-b62f-4b04-80a6-0ef9e7566fea	66	2.5	-15	weiblich	11
-aec17013-b443-4f70-b870-5067201f688e	96	3	-15	weiblich	16
-1670ad6f-d36e-4f28-9ca8-dc0743451794	126	3.5	-15	weiblich	21
-83d9259d-b441-45bc-91c8-5baefe95e55b	156	4	-15	weiblich	26
-cddb5c18-c697-4d05-9b0f-443a075fe6ba	186	4.5	-15	weiblich	31
-d31bc419-abcd-4778-b35d-540ae0aa92fb	216	5	-15	weiblich	36
-04d3ef90-c129-4427-a565-ae5c00d39ebd	246	5.5	-15	weiblich	41
-0cc77f16-f74a-4648-bf63-2d2b62db1b35	276	6	-15	weiblich	46
-68c4cb8c-d1d6-472b-a300-fffa9ed0c2ce	42	2	16-17	weiblich	7
-6a49d784-4dc5-4f89-89d6-74d19dffbcfd	72	2.5	16-17	weiblich	12
-f185d5dc-6481-4632-8835-5ea6b4cc5c5c	102	3	16-17	weiblich	17
-40e8723f-17b4-44eb-936d-9bc8f775de7d	132	3.5	16-17	weiblich	22
-4cb36156-8f6b-4af8-a41d-52d2a018edc0	162	4	16-17	weiblich	27
-3f8f1309-226e-4283-b8c8-376471b8daba	198	4.5	16-17	weiblich	33
-c98bbbda-2427-42fa-a921-f68d5e8c35bb	234	5	16-17	weiblich	39
-f5df55e2-653d-4350-b63d-8ad63c42e07a	270	5.5	16-17	weiblich	45
-c2bad3eb-cef2-4b5d-9120-d5cc17fecd19	306	6	16-17	weiblich	51
-005d391d-1dec-4e1c-baa9-906ca3f4d76d	48	2	18+	weiblich	8
-5064cc33-b4ee-48ae-a4b3-cab7208bb197	78	2.5	18+	weiblich	13
-f10d939b-2b11-4f9b-90bd-9d85d0a1bd8b	108	3	18+	weiblich	18
-a8358d60-169b-4f0b-bb2b-4e49d6cd2928	138	3.5	18+	weiblich	23
-d33cd47b-489c-4274-889d-7235589d5db1	168	4	18+	weiblich	28
-6778cbed-602a-4b7e-9d52-f4504875832f	210	4.5	18+	weiblich	35
-f85f0072-a064-4b95-bdac-9b51b5422827	252	5	18+	weiblich	42
-f78c54d0-f8b3-42f3-a7e2-7b4c315aff1e	294	5.5	18+	weiblich	49
-1e0850f4-1dba-4e74-bba7-7422984096a3	336	6	18+	weiblich	56
-\.
-
-
+INSERT INTO public.grades_table (id, points_min, grade, age_category, gender, average_points_per_category) VALUES
+ 
+-- maennlich / -15
+    ('0acb6999-9e2f-5c14-8090-2b0b86bfe2d9', 0, 1.33, '-15', 'maennlich', 0),
+    ('deffe893-8af0-5e6c-a0bd-27efb0bafc0d', 6, 1.42, '-15', 'maennlich', 1),
+    ('806ef9b5-f1aa-543f-ba4e-de26433722ab', 12, 1.5, '-15', 'maennlich', 2),
+    ('044d9643-805e-5a03-ae54-c7eacd208486', 18, 1.58, '-15', 'maennlich', 3),
+    ('d324a568-4663-584d-8fa6-2087390f8a80', 24, 1.67, '-15', 'maennlich', 4),
+    ('78b90010-8eba-5260-ba99-6b0414b0017d', 30, 1.75, '-15', 'maennlich', 5),
+    ('6e4824e7-52a4-5b89-be0e-e4ddb4f7dec7', 36, 1.83, '-15', 'maennlich', 6),
+    ('875442bb-0dcb-56cd-be84-8f482d4a642e', 42, 1.92, '-15', 'maennlich', 7),
+    ('4cb4b8d3-7341-5cbf-a25b-2dc8930fe1d6', 48, 2, '-15', 'maennlich', 8),
+    ('d882625a-0b9e-514e-b1cd-fd19c5526e97', 54, 2.08, '-15', 'maennlich', 9),
+    ('e0582b33-4152-5d5f-9453-39f6598f5711', 60, 2.17, '-15', 'maennlich', 10),
+    ('fea0ef94-59fc-5e50-997b-6b71e7a0a01d', 66, 2.25, '-15', 'maennlich', 11),
+    ('cc336636-2474-53f1-aee3-99846f91b677', 72, 2.33, '-15', 'maennlich', 12),
+    ('af811902-0eab-5637-8619-cc099bc04ac9', 78, 2.42, '-15', 'maennlich', 13),
+    ('281a6696-8175-5400-8217-fab44c235c76', 84, 2.5, '-15', 'maennlich', 14),
+    ('24da27e0-2f25-5adb-8153-65c61d042753', 90, 2.58, '-15', 'maennlich', 15),
+    ('599d79b1-8484-5ea9-acee-87486d700c5e', 96, 2.67, '-15', 'maennlich', 16),
+    ('c45c6af4-3b35-5449-b001-7c028be38c0b', 102, 2.75, '-15', 'maennlich', 17),
+    ('9dcc72c0-6afc-5097-ac2b-35bbf87dae07', 108, 2.83, '-15', 'maennlich', 18),
+    ('fabd4414-a0e1-546b-8f2b-27e7796b8671', 114, 2.92, '-15', 'maennlich', 19),
+    ('689d870c-d5b6-5e88-83a0-89fcfc53f586', 120, 3, '-15', 'maennlich', 20),
+    ('8f0990fb-eece-5b84-80cd-ce0dc3acdc65', 126, 3.08, '-15', 'maennlich', 21),
+    ('e8c1af38-da9d-5131-adde-b4d6a413c0ed', 132, 3.17, '-15', 'maennlich', 22),
+    ('fca67a40-12e3-5a57-9d86-f4b2184179f6', 138, 3.25, '-15', 'maennlich', 23),
+    ('36d5edf9-efbe-5d1a-b211-ce0bad9378f1', 144, 3.33, '-15', 'maennlich', 24),
+    ('cb1945bd-de4a-56ab-8b77-8959a3ac6141', 150, 3.42, '-15', 'maennlich', 25),
+    ('5942cea0-62b7-5808-b7a2-ef43f7f9c13e', 156, 3.5, '-15', 'maennlich', 26),
+    ('7cc84908-3d6d-5c9d-abde-9fd7e4064dd1', 162, 3.58, '-15', 'maennlich', 27),
+    ('78bcc781-d6d3-5914-954a-bb2eabfd49ea', 168, 3.67, '-15', 'maennlich', 28),
+    ('3722df09-5313-5a21-9a5e-0c7525e26144', 174, 3.75, '-15', 'maennlich', 29),
+    ('9fa124eb-a19b-5281-ae66-a7ed2d5f32a9', 180, 3.83, '-15', 'maennlich', 30),
+    ('85d5b527-b34c-5c29-9c5d-8d719d1d06fc', 186, 3.92, '-15', 'maennlich', 31),
+    ('23e6c254-d27b-5a18-9f21-85752a419ec5', 192, 4, '-15', 'maennlich', 32),
+    ('2bc6fb72-13ec-55a8-8746-4a4aac6a34d8', 198, 4.08, '-15', 'maennlich', 33),
+    ('7f159613-544b-5e03-bd88-a656735efdb1', 204, 4.17, '-15', 'maennlich', 34),
+    ('847aec0c-b913-500c-84e4-ff496c265f86', 210, 4.25, '-15', 'maennlich', 35),
+    ('d7af04ff-cc61-5b4a-a2bf-49cfede7a72e', 216, 4.33, '-15', 'maennlich', 36),
+    ('76cd6a48-0124-58f0-8ea1-7db843ca7bfd', 222, 4.42, '-15', 'maennlich', 37),
+    ('bf67e34d-9b96-59ec-b2e0-22f3e31c6a39', 228, 4.5, '-15', 'maennlich', 38),
+    ('692fb2ef-5704-5bbe-b03a-ecdd80186f33', 234, 4.58, '-15', 'maennlich', 39),
+    ('9598cebe-75cf-56e4-9793-fd2a723637f5', 240, 4.67, '-15', 'maennlich', 40),
+    ('e5daa881-9999-5f17-bd5c-3a7846d7f180', 246, 4.75, '-15', 'maennlich', 41),
+    ('332a9e4b-dd8f-57b2-ba14-b218ac036372', 252, 4.83, '-15', 'maennlich', 42),
+    ('864560cc-991b-542a-84eb-512fd6fdf16c', 258, 4.92, '-15', 'maennlich', 43),
+    ('8602a262-0584-59c3-9ccf-433c51c85065', 264, 5, '-15', 'maennlich', 44),
+    ('cb75c63f-9ecd-530a-8cbe-6fd7fdafdc22', 270, 5.08, '-15', 'maennlich', 45),
+    ('ce31e7eb-9700-5f49-acde-a8b55a43ea90', 276, 5.17, '-15', 'maennlich', 46),
+    ('2d477bdf-2935-51b9-862c-4c7a2dc5329a', 282, 5.25, '-15', 'maennlich', 47),
+    ('aba72705-2c49-56d9-9f0d-da3b29a99099', 288, 5.33, '-15', 'maennlich', 48),
+    ('800e5dc0-e5eb-5065-b824-ea34f465d078', 294, 5.42, '-15', 'maennlich', 49),
+    ('37c875d1-1a61-5eb1-8883-7a2d1416d20d', 300, 5.5, '-15', 'maennlich', 50),
+    ('015485f8-a26d-551e-8032-4c439927f366', 306, 5.58, '-15', 'maennlich', 51),
+    ('b44de63b-2586-5802-8fab-5fd5067384d7', 312, 5.67, '-15', 'maennlich', 52),
+    ('edb5d649-9911-5cc1-a0b9-6786a4638de7', 318, 5.75, '-15', 'maennlich', 53),
+    ('b08ecde9-9e1d-5ee2-92cc-c5a50a9d7295', 324, 5.83, '-15', 'maennlich', 54),
+    ('e2b636ce-9800-5016-86d2-58408143241a', 330, 5.92, '-15', 'maennlich', 55),
+    ('4ed54844-5630-5d80-be05-309ed35216d4', 336, 6, '-15', 'maennlich', 56),
+ 
+-- maennlich / 16-17
+    ('471e1b81-eda2-5adf-b92c-bc2602479e2f', 0, 1, '16-17', 'maennlich', 0),
+    ('0eb435c0-e0f5-5856-96ac-0b254e648eb4', 6, 1.08, '16-17', 'maennlich', 1),
+    ('f3fa8cbf-390f-5611-8cb9-25d554e31b7c', 12, 1.17, '16-17', 'maennlich', 2),
+    ('6d18641b-00f2-58c7-b978-d26006492567', 18, 1.25, '16-17', 'maennlich', 3),
+    ('40b83114-226d-597b-8a44-b85f12c523bc', 24, 1.33, '16-17', 'maennlich', 4),
+    ('d5f9188a-6e07-5050-a6b5-416e3df29cca', 30, 1.42, '16-17', 'maennlich', 5),
+    ('4736ae6c-5c10-510c-9e90-911bd729436d', 36, 1.5, '16-17', 'maennlich', 6),
+    ('38e4209b-164b-5f43-8c17-7073e09d25e1', 42, 1.58, '16-17', 'maennlich', 7),
+    ('1b06754e-9a67-507f-bd5f-13a0be00ca7a', 48, 1.67, '16-17', 'maennlich', 8),
+    ('67c6dd46-0b0a-5eda-898e-e8ac1fec74d1', 54, 1.75, '16-17', 'maennlich', 9),
+    ('e60daa62-0b8b-555b-8629-2709ee8ec67e', 60, 1.83, '16-17', 'maennlich', 10),
+    ('74d71f05-a154-541e-b794-a7b5771adfa1', 66, 1.92, '16-17', 'maennlich', 11),
+    ('18de4939-d3aa-5721-b347-9e84d63711ff', 72, 2, '16-17', 'maennlich', 12),
+    ('1e9b9b83-5bc1-59f7-8413-0758e729a773', 78, 2.08, '16-17', 'maennlich', 13),
+    ('22bc7881-5cca-595b-b974-f1ddbd3ad8c8', 84, 2.17, '16-17', 'maennlich', 14),
+    ('82beb1f5-96c9-5365-9023-bee768720bf9', 90, 2.25, '16-17', 'maennlich', 15),
+    ('3c46b51e-be95-59a2-8faa-014f0a24a50b', 96, 2.33, '16-17', 'maennlich', 16),
+    ('0b04067d-6339-549d-9e1c-91ba9752d912', 102, 2.42, '16-17', 'maennlich', 17),
+    ('964930c3-3174-58b0-a4a0-2121035bd97c', 108, 2.5, '16-17', 'maennlich', 18),
+    ('7815f639-1ba5-5106-bb6d-f0daacb802ad', 114, 2.58, '16-17', 'maennlich', 19),
+    ('8babea80-6edd-5ce8-843f-551bda9bbc3b', 120, 2.67, '16-17', 'maennlich', 20),
+    ('19f782ca-fd69-5040-955c-2676d7ad5040', 126, 2.75, '16-17', 'maennlich', 21),
+    ('8687945b-23d8-578e-82a2-23215d9be737', 132, 2.83, '16-17', 'maennlich', 22),
+    ('6192845c-1e8b-5436-ae6a-d951b672d117', 138, 2.92, '16-17', 'maennlich', 23),
+    ('3e702a75-7adb-5372-9111-ed0f8ce967c1', 144, 3, '16-17', 'maennlich', 24),
+    ('3096f266-ca47-5194-bde1-d211be7b6bdc', 150, 3.08, '16-17', 'maennlich', 25),
+    ('eed27267-54f8-5f5d-8fc4-13fc934cc58d', 156, 3.17, '16-17', 'maennlich', 26),
+    ('497d22ba-09cf-5eb5-869b-6119bb9aa3c8', 162, 3.25, '16-17', 'maennlich', 27),
+    ('8291b490-c8ed-5b7c-9824-a9d99f206a02', 168, 3.33, '16-17', 'maennlich', 28),
+    ('908f0430-d982-5c28-86d4-8701ea034765', 174, 3.42, '16-17', 'maennlich', 29),
+    ('9e8e6f4c-99fa-53f7-a203-126164c04700', 180, 3.5, '16-17', 'maennlich', 30),
+    ('a5d62a4a-2690-5d1e-bd3d-ec229ff9b5f3', 186, 3.58, '16-17', 'maennlich', 31),
+    ('25022f4c-be1c-55cb-93b3-9d4741aca818', 192, 3.67, '16-17', 'maennlich', 32),
+    ('380898be-e101-592c-ad39-da62b277bf6a', 198, 3.75, '16-17', 'maennlich', 33),
+    ('b8227d23-d412-5d35-9135-a1e473785c88', 204, 3.83, '16-17', 'maennlich', 34),
+    ('5a884aa0-f802-5284-8c90-3222e888d09d', 210, 3.92, '16-17', 'maennlich', 35),
+    ('4ac39a19-876a-5959-8f5e-b87c29814a52', 216, 4, '16-17', 'maennlich', 36),
+    ('c3893953-7e81-5fd0-ac3f-7616975213da', 222, 4.08, '16-17', 'maennlich', 37),
+    ('371c9bcb-7680-5fe4-8833-bb2160afc0bc', 228, 4.17, '16-17', 'maennlich', 38),
+    ('8e24dee6-83cd-53bc-8e5d-cd0421eaf60a', 234, 4.25, '16-17', 'maennlich', 39),
+    ('8250c55c-c8b8-518e-aa35-34910fea1921', 240, 4.33, '16-17', 'maennlich', 40),
+    ('7360f95e-696f-5457-aee1-532d61169ea0', 246, 4.42, '16-17', 'maennlich', 41),
+    ('cd53e839-6963-5c31-8d21-f80de09ae214', 252, 4.5, '16-17', 'maennlich', 42),
+    ('25463f33-9b3e-5e9e-b4ce-fdead9548a07', 258, 4.58, '16-17', 'maennlich', 43),
+    ('8b951b81-f8a7-5adb-a610-d2eb7c38fb68', 264, 4.67, '16-17', 'maennlich', 44),
+    ('bc6f15f2-19b8-5874-aa6f-16b74a1f378e', 270, 4.75, '16-17', 'maennlich', 45),
+    ('4fc62323-c822-5923-8b5a-7277550545e9', 276, 4.83, '16-17', 'maennlich', 46),
+    ('80f7d36b-1978-542d-9e10-ae6a362f19ec', 282, 4.92, '16-17', 'maennlich', 47),
+    ('57e7285b-015a-578a-b643-b8c616eaa96a', 288, 5, '16-17', 'maennlich', 48),
+    ('1f2946fc-0bb7-5d1c-81a8-22fbe2a9c87a', 294, 5.08, '16-17', 'maennlich', 49),
+    ('90a63bee-fa49-5f65-b891-0f07259dcc07', 300, 5.17, '16-17', 'maennlich', 50),
+    ('8e4e0cde-e526-5c71-b4f5-dd7b4833e112', 306, 5.25, '16-17', 'maennlich', 51),
+    ('ba670934-7210-5149-9cec-2c59c283f224', 312, 5.33, '16-17', 'maennlich', 52),
+    ('311e2d1a-21b7-5abb-9902-f6894d528e19', 318, 5.42, '16-17', 'maennlich', 53),
+    ('e496d9c8-eb2c-5f7f-80bf-a1deeb24cc04', 324, 5.5, '16-17', 'maennlich', 54),
+    ('70e1aaa6-a968-5d31-9e71-ec5f967964a7', 330, 5.58, '16-17', 'maennlich', 55),
+    ('3a3635d9-6758-55fa-bc8c-09d59535f9e6', 336, 5.67, '16-17', 'maennlich', 56),
+    ('13d4be13-1b7d-5631-b757-fd8181d0db8a', 342, 5.75, '16-17', 'maennlich', 57),
+    ('37c9ebe1-734c-5779-9d8d-a4c90a2777ec', 348, 5.83, '16-17', 'maennlich', 58),
+    ('c67c235c-a90e-5bfe-935c-8d0edfdd7a01', 354, 5.92, '16-17', 'maennlich', 59),
+    ('2d1f6b95-45cb-5086-b5ef-f4dfe1f37216', 360, 6, '16-17', 'maennlich', 60),
+ 
+-- maennlich / 18+
+    ('6a2ec9f3-1657-563f-8fa0-11f506d2752d', 0, 1, '18+', 'maennlich', 0),
+    ('edb9eda1-126a-5364-b915-34e807ea20e0', 6, 1, '18+', 'maennlich', 1),
+    ('ad9fe2d1-b6ea-522a-802a-5c518d6c4e29', 12, 1, '18+', 'maennlich', 2),
+    ('493306b1-b9f8-5109-8786-209c04d547aa', 18, 1, '18+', 'maennlich', 3),
+    ('1d1de706-b821-5a3a-8bf0-4a6c40ea64a4', 24, 1, '18+', 'maennlich', 4),
+    ('3fd1d8f3-0660-5d20-b908-b2f3e8f2610b', 30, 1.08, '18+', 'maennlich', 5),
+    ('17123d15-839c-51bc-b3eb-241b89e06cb5', 36, 1.17, '18+', 'maennlich', 6),
+    ('81cd6bab-486b-5a0a-82ff-7f1c9f66a26b', 42, 1.25, '18+', 'maennlich', 7),
+    ('b82e93eb-95c9-585e-82a3-d31243f3667f', 48, 1.33, '18+', 'maennlich', 8),
+    ('db17bb7e-90aa-59f7-a0a2-0b0dd1ae0c01', 54, 1.42, '18+', 'maennlich', 9),
+    ('a48d0338-eca5-5eb8-9a69-21012ac31807', 60, 1.5, '18+', 'maennlich', 10),
+    ('f466fe88-0423-5e21-a809-bb4d00a316e3', 66, 1.58, '18+', 'maennlich', 11),
+    ('d38ad95c-ed99-5273-8a18-8135d85e5b7c', 72, 1.67, '18+', 'maennlich', 12),
+    ('c14d1755-dc5c-5ae5-a88c-4a139b4d61ec', 78, 1.75, '18+', 'maennlich', 13),
+    ('f15d1d42-8a7b-588b-9237-f730bb767028', 84, 1.83, '18+', 'maennlich', 14),
+    ('b7abd33f-ac45-5070-a476-5eea852ead80', 90, 1.92, '18+', 'maennlich', 15),
+    ('26e69b22-bec3-52e2-a0c7-793d32c68e3e', 96, 2, '18+', 'maennlich', 16),
+    ('915ce1bc-675c-5208-b4ee-96c8f77104da', 102, 2.08, '18+', 'maennlich', 17),
+    ('d85cf009-29d6-59df-99c8-6571ac47bb33', 108, 2.17, '18+', 'maennlich', 18),
+    ('ff126058-d539-5a77-977e-5c772b87fd43', 114, 2.25, '18+', 'maennlich', 19),
+    ('13f8299f-a1ef-510c-9003-496ac5a3f1a8', 120, 2.33, '18+', 'maennlich', 20),
+    ('021e4a8a-1732-5d20-bdd8-0760709fe9dd', 126, 2.42, '18+', 'maennlich', 21),
+    ('eb070200-a570-5673-b418-61558a4c5b11', 132, 2.5, '18+', 'maennlich', 22),
+    ('7d403e87-a800-507f-960f-97586f987c3a', 138, 2.58, '18+', 'maennlich', 23),
+    ('2a45bb19-59f3-5db0-bdcd-942885120d2d', 144, 2.67, '18+', 'maennlich', 24),
+    ('71b35246-d06c-5f15-a148-fe101c540b9c', 150, 2.75, '18+', 'maennlich', 25),
+    ('02cf5393-5502-5317-a59d-eb12a859cd7a', 156, 2.83, '18+', 'maennlich', 26),
+    ('12a15711-2a04-5b0d-9295-bbfafe8823fd', 162, 2.92, '18+', 'maennlich', 27),
+    ('a1ba4118-c1f8-58b4-a9aa-6b09d9dd7a0f', 168, 3, '18+', 'maennlich', 28),
+    ('c2a4d53c-319e-5f7a-ad1c-ed977247a30b', 174, 3.08, '18+', 'maennlich', 29),
+    ('ccd184d1-b06f-5529-a87a-610a284acebc', 180, 3.17, '18+', 'maennlich', 30),
+    ('cf1c139e-2930-59ff-a954-3a33c7e5cf7b', 186, 3.25, '18+', 'maennlich', 31),
+    ('671a3d99-60c3-58f4-ae14-b703448093dd', 192, 3.33, '18+', 'maennlich', 32),
+    ('a35cea5a-b86b-5b4c-bf94-a947f171ca4c', 198, 3.42, '18+', 'maennlich', 33),
+    ('02bf74b8-76fc-52f4-ad19-c9252a0b501f', 204, 3.5, '18+', 'maennlich', 34),
+    ('16aa27c9-39c9-5666-bc6b-d6500d06e107', 210, 3.58, '18+', 'maennlich', 35),
+    ('ea036cb8-1869-582c-a1b6-0a47da68fb05', 216, 3.67, '18+', 'maennlich', 36),
+    ('252630a4-fee3-580d-a0d2-2f680b6c5b9c', 222, 3.75, '18+', 'maennlich', 37),
+    ('1adc14c0-dba4-5974-91c6-fdfefa63773a', 228, 3.83, '18+', 'maennlich', 38),
+    ('54694e9f-bf70-5eb1-9250-bbfcbc54e101', 234, 3.92, '18+', 'maennlich', 39),
+    ('f947fd57-d341-534a-a920-aa0c80430d7b', 240, 4, '18+', 'maennlich', 40),
+    ('67154143-add7-54d2-8917-48bc2a9d0ede', 246, 4.08, '18+', 'maennlich', 41),
+    ('cff11d44-1a07-5a66-880e-6052bdcbfe06', 252, 4.17, '18+', 'maennlich', 42),
+    ('2c78b7e9-f32c-57f1-9229-31f31c3fc84c', 258, 4.25, '18+', 'maennlich', 43),
+    ('1b9320fa-f58c-5dba-968d-03c77ad7b726', 264, 4.33, '18+', 'maennlich', 44),
+    ('e9e65866-e57d-52d1-b2a6-fdfde17b6229', 270, 4.42, '18+', 'maennlich', 45),
+    ('a2d7af4c-3586-56ab-8e4e-f43912fd7f58', 276, 4.5, '18+', 'maennlich', 46),
+    ('86d68ddd-c1e4-57d8-ad8e-41b646be4313', 282, 4.58, '18+', 'maennlich', 47),
+    ('c91e43db-842a-503b-989f-fdef4384bcda', 288, 4.67, '18+', 'maennlich', 48),
+    ('d8b2c1b4-cab3-5363-9ea0-4b765b9f1102', 294, 4.75, '18+', 'maennlich', 49),
+    ('c0789780-eb01-501c-b8c2-1b44f204a273', 300, 4.83, '18+', 'maennlich', 50),
+    ('6e1d6fce-2fc7-544a-ae38-0c71b89c5301', 306, 4.92, '18+', 'maennlich', 51),
+    ('54dc3aba-0eb9-5857-9de1-927080ba809d', 312, 5, '18+', 'maennlich', 52),
+    ('3509a1a7-3d61-5425-aa66-9d87784935c0', 318, 5.08, '18+', 'maennlich', 53),
+    ('53d04f52-71b4-5c24-8896-9108dd99f8a2', 324, 5.17, '18+', 'maennlich', 54),
+    ('54988d47-a882-58fb-afd2-31ae6112ebc6', 330, 5.25, '18+', 'maennlich', 55),
+    ('9774cdcd-4d90-5b21-b95b-c0f1fe5db81f', 336, 5.33, '18+', 'maennlich', 56),
+    ('bde36692-15b2-561b-8d28-7ac742101208', 342, 5.42, '18+', 'maennlich', 57),
+    ('e9f52582-6624-5188-b600-e5b7d9880231', 348, 5.5, '18+', 'maennlich', 58),
+    ('bb2ecdfa-e398-5518-a1c3-e42c89758e9e', 354, 5.58, '18+', 'maennlich', 59),
+    ('f4e0c99d-2297-5a84-8784-356fe849bd68', 360, 5.67, '18+', 'maennlich', 60),
+    ('02c2bb9e-8a54-5d05-beb6-86e8e977b778', 366, 5.75, '18+', 'maennlich', 61),
+    ('e448a425-f20f-53b4-8071-189851810169', 372, 5.83, '18+', 'maennlich', 62),
+    ('6e8e41bb-7750-537b-9c15-86eb477bb66d', 378, 5.92, '18+', 'maennlich', 63),
+    ('2169e15c-9745-5ade-b854-f2e872e52597', 384, 6, '18+', 'maennlich', 64),
+ 
+-- weiblich / -15
+    ('c51f7859-99e2-5835-b265-e77b7f5a4fb3', 0, 1.4, '-15', 'weiblich', 0),
+    ('6e078a7f-3e62-5842-968b-f78e3b160a7c', 6, 1.5, '-15', 'weiblich', 1),
+    ('daa7331f-7781-5266-9268-ad863efddb08', 12, 1.6, '-15', 'weiblich', 2),
+    ('83105bf1-651a-5885-a855-0ffa7e2cff65', 18, 1.7, '-15', 'weiblich', 3),
+    ('4505002d-e23c-56df-be84-ef47f739fce7', 24, 1.8, '-15', 'weiblich', 4),
+    ('9be696e1-08fc-5657-bc34-8af86f55d036', 30, 1.9, '-15', 'weiblich', 5),
+    ('05c927be-ea88-5f3e-b5b2-eb55d8d2f348', 36, 2, '-15', 'weiblich', 6),
+    ('bd58bf9b-2c1f-5b68-baf1-d9f1a1de149d', 42, 2.1, '-15', 'weiblich', 7),
+    ('014dcfb7-3e24-5efb-92f8-e0da51588eb5', 48, 2.2, '-15', 'weiblich', 8),
+    ('052734f9-599a-54e8-bee0-13ddc344b91e', 54, 2.3, '-15', 'weiblich', 9),
+    ('740f4f84-0646-5452-ad52-28ba644721a2', 60, 2.4, '-15', 'weiblich', 10),
+    ('3e5e3ca4-a19e-5b20-a4b9-56f90a504b71', 66, 2.5, '-15', 'weiblich', 11),
+    ('852f0150-4f22-5143-90d9-4527066f17f6', 72, 2.6, '-15', 'weiblich', 12),
+    ('818c56cf-40a8-5c49-b928-f8caa1e19240', 78, 2.7, '-15', 'weiblich', 13),
+    ('46c384c8-0e8e-5f99-a0c1-d00bc5b043ba', 84, 2.8, '-15', 'weiblich', 14),
+    ('69d6c294-6614-537d-93ae-db9b550a3eaf', 90, 2.9, '-15', 'weiblich', 15),
+    ('eb3bd1f2-d675-5c8d-9970-f12937f5f7ba', 96, 3, '-15', 'weiblich', 16),
+    ('f52e85fd-889e-5727-a9f0-31d6be508cbb', 102, 3.1, '-15', 'weiblich', 17),
+    ('d990d52a-3227-5582-80f8-0514808a7d4b', 108, 3.2, '-15', 'weiblich', 18),
+    ('0f3b5466-8e39-5c2f-b0c9-a172fa15e6f5', 114, 3.3, '-15', 'weiblich', 19),
+    ('eb192ebe-ecf8-57f5-a209-5f1cf468ae82', 120, 3.4, '-15', 'weiblich', 20),
+    ('c8305c21-b1b0-5e13-94e5-8a26e8a2c202', 126, 3.5, '-15', 'weiblich', 21),
+    ('75590e24-4a74-5715-a3bc-fd68f8afb88a', 132, 3.6, '-15', 'weiblich', 22),
+    ('f4a0d9c5-47f9-53c2-abef-e5ef919a2f2a', 138, 3.7, '-15', 'weiblich', 23),
+    ('c59b12e0-e944-5441-aeca-2c9da4c0286c', 144, 3.8, '-15', 'weiblich', 24),
+    ('635c12de-b9a5-54d6-bf70-17e96b8b2279', 150, 3.9, '-15', 'weiblich', 25),
+    ('fbf3c1fb-0159-5569-a900-a3786a2806c8', 156, 4, '-15', 'weiblich', 26),
+    ('10ea377f-daf6-520a-8a89-3cc314b23365', 162, 4.1, '-15', 'weiblich', 27),
+    ('cef0fc9f-6b48-5fbb-81ae-d65ef8aec819', 168, 4.2, '-15', 'weiblich', 28),
+    ('500b707b-4a71-5145-aa96-dbe33d9361cd', 174, 4.3, '-15', 'weiblich', 29),
+    ('a7123f58-70c9-56e2-bec1-3acaa6192c35', 180, 4.4, '-15', 'weiblich', 30),
+    ('182de424-06e8-59a5-b06e-bc7195ccf191', 186, 4.5, '-15', 'weiblich', 31),
+    ('d7afe9d5-397e-584d-aee4-3bb93bfed977', 192, 4.6, '-15', 'weiblich', 32),
+    ('24139d16-3d8a-596c-9b23-47171138c6a2', 198, 4.7, '-15', 'weiblich', 33),
+    ('930f65c7-8efb-5fb5-a002-ef357195da0e', 204, 4.8, '-15', 'weiblich', 34),
+    ('12700855-8c81-5073-b241-028c0fcde7b9', 210, 4.9, '-15', 'weiblich', 35),
+    ('7232061b-9811-5f56-8a1e-ffed8ab63e6b', 216, 5, '-15', 'weiblich', 36),
+    ('8197fdc7-c3c2-5db3-a3fc-da44137a5ac2', 222, 5.1, '-15', 'weiblich', 37),
+    ('e90a3813-23c6-545a-9864-6ea6fa61db16', 228, 5.2, '-15', 'weiblich', 38),
+    ('4327c594-e56a-5bcc-9093-e67a2f0f5b9f', 234, 5.3, '-15', 'weiblich', 39),
+    ('da5ddf65-cddc-5a5a-84f5-353c61ffe197', 240, 5.4, '-15', 'weiblich', 40),
+    ('da957b57-7a04-5c9e-9303-ce9834e4587c', 246, 5.5, '-15', 'weiblich', 41),
+    ('5f08bd72-c665-56d8-925a-7877c79f3eda', 252, 5.6, '-15', 'weiblich', 42),
+    ('6fb47821-2da2-576b-9a7b-36e38f030579', 258, 5.7, '-15', 'weiblich', 43),
+    ('5c3b73c8-2425-5225-aba9-fb10c429172f', 264, 5.8, '-15', 'weiblich', 44),
+    ('d07cce6f-2015-583c-8463-70bb007f6d1d', 270, 5.9, '-15', 'weiblich', 45),
+    ('7156e12f-8c67-5385-83bf-37075de0c64e', 276, 6, '-15', 'weiblich', 46),
+ 
+-- weiblich / 16-17
+    ('e63a6378-3a62-5537-ada7-9ec9d8f1997d', 0, 1.1, '16-17', 'weiblich', 0),
+    ('769f73a6-55b2-5591-80e9-8f6ad08cd5be', 6, 1.2, '16-17', 'weiblich', 1),
+    ('59f87043-241d-56c5-bf28-4e2216b2e266', 12, 1.3, '16-17', 'weiblich', 2),
+    ('eb86bac3-ed28-5ea9-b1f3-f0174931220c', 18, 1.4, '16-17', 'weiblich', 3),
+    ('b9562486-66dc-5b82-917e-2b15f510be1b', 24, 1.5, '16-17', 'weiblich', 4),
+    ('05530652-122e-5601-869f-5ab108e7e0bb', 30, 1.6, '16-17', 'weiblich', 5),
+    ('ccb7138e-b880-57a0-beee-811bc39c2eb8', 36, 1.7, '16-17', 'weiblich', 6),
+    ('22d60eb6-752b-5369-9b37-e4216a0474f0', 42, 1.8, '16-17', 'weiblich', 7),
+    ('e7d6c6ff-8ce0-5fa4-921d-f450a215a0a2', 48, 1.9, '16-17', 'weiblich', 8),
+    ('4b8e8d2f-be88-5ef4-8096-489b4e571a39', 54, 2, '16-17', 'weiblich', 9),
+    ('da148257-621f-5e04-9edc-16623f9dafac', 60, 2.1, '16-17', 'weiblich', 10),
+    ('9dbd053c-e659-5c7f-b96b-448aead003a6', 66, 2.2, '16-17', 'weiblich', 11),
+    ('fb21110b-c5fd-5643-8b9a-2be9c25ace8f', 72, 2.3, '16-17', 'weiblich', 12),
+    ('eb394084-99a4-5876-9fc5-b5e18911ba83', 78, 2.4, '16-17', 'weiblich', 13),
+    ('686bba1d-e414-5bcf-9507-1f1d35fcafc9', 84, 2.5, '16-17', 'weiblich', 14),
+    ('5a071801-f926-5ce7-a41a-fd2099de58b0', 90, 2.6, '16-17', 'weiblich', 15),
+    ('ec1aeb5c-aaac-571b-80c2-b12593773bbc', 96, 2.7, '16-17', 'weiblich', 16),
+    ('b8a1a7b6-5895-594b-8db2-496386a2ef94', 102, 2.8, '16-17', 'weiblich', 17),
+    ('a3a411a7-039e-56f3-a769-a98928c907ce', 108, 2.9, '16-17', 'weiblich', 18),
+    ('41b6a082-4884-558a-91f6-b0136d1bd1c9', 114, 3, '16-17', 'weiblich', 19),
+    ('e706e951-5fbd-53f2-bc45-43142aaceeb7', 120, 3.1, '16-17', 'weiblich', 20),
+    ('2035b168-024e-5ebf-a696-a4f97bee18b2', 126, 3.2, '16-17', 'weiblich', 21),
+    ('c08a8370-8b2d-546f-a4b9-91b44f405a63', 132, 3.3, '16-17', 'weiblich', 22),
+    ('6d22087d-f997-5d85-892a-6e58704f9460', 138, 3.4, '16-17', 'weiblich', 23),
+    ('fac31a54-2065-5134-af6f-c4ec67d05985', 144, 3.5, '16-17', 'weiblich', 24),
+    ('6bed9a20-d789-50f7-8c2e-cf43386a9ec0', 150, 3.6, '16-17', 'weiblich', 25),
+    ('24ce633d-201b-50be-9f6a-023dd3d45739', 156, 3.7, '16-17', 'weiblich', 26),
+    ('4224de01-bfea-5c45-ab3c-166d07437569', 162, 3.8, '16-17', 'weiblich', 27),
+    ('c06627d2-3936-5d8f-9717-8de85ca67d66', 168, 3.9, '16-17', 'weiblich', 28),
+    ('972884dd-41e6-5989-bbdd-0525f08d3828', 174, 4, '16-17', 'weiblich', 29),
+    ('c6db2cf1-dda7-53e1-a299-e222f9734ee5', 180, 4.1, '16-17', 'weiblich', 30),
+    ('dce9e4d8-18a3-59e4-9384-a4009692825c', 186, 4.2, '16-17', 'weiblich', 31),
+    ('6eb62bc5-5976-5d78-a6e1-30f74565d7cd', 192, 4.3, '16-17', 'weiblich', 32),
+    ('beda45e0-452b-5c77-8d41-8bdbc5063689', 198, 4.4, '16-17', 'weiblich', 33),
+    ('ee2bbeed-5e21-548f-853b-dded6f8ed8ed', 204, 4.5, '16-17', 'weiblich', 34),
+    ('ea03447a-156f-5958-a76d-83601787222c', 210, 4.6, '16-17', 'weiblich', 35),
+    ('4c1ce215-1de3-55e5-8fda-7751079253fd', 216, 4.7, '16-17', 'weiblich', 36),
+    ('e21fc2b6-4935-5313-ae3a-e8a0a431a452', 222, 4.8, '16-17', 'weiblich', 37),
+    ('c6f5268a-4b13-5278-91b7-7cc73cc1d8ca', 228, 4.9, '16-17', 'weiblich', 38),
+    ('eb8ac791-fe9f-5010-9947-7d163c9ba159', 234, 5, '16-17', 'weiblich', 39),
+    ('87290b8a-91e0-53c6-bd15-2a3e108330fd', 240, 5.1, '16-17', 'weiblich', 40),
+    ('1e187551-9940-5e17-9f05-1b991c98863d', 246, 5.2, '16-17', 'weiblich', 41),
+    ('a79802ec-c6e0-5fd0-8ca4-c060528aae82', 252, 5.3, '16-17', 'weiblich', 42),
+    ('dad839e0-99ad-5652-9530-eb5580395899', 258, 5.4, '16-17', 'weiblich', 43),
+    ('c3cdf40a-661c-5c21-b9a5-617c871d7de0', 264, 5.5, '16-17', 'weiblich', 44),
+    ('99967274-daeb-53ca-9f48-57060e3970c1', 270, 5.6, '16-17', 'weiblich', 45),
+    ('f861fdd7-6618-5787-a87c-daeca8e8573b', 276, 5.7, '16-17', 'weiblich', 46),
+    ('e8d6a9a6-ef63-5f19-aae1-85ad407e3075', 282, 5.8, '16-17', 'weiblich', 47),
+    ('85775704-b6d4-5d42-abc4-7a4a45f3d275', 288, 5.9, '16-17', 'weiblich', 48),
+    ('e9623559-e97e-5300-be21-70c8b14bd0f6', 294, 6, '16-17', 'weiblich', 49),
+ 
+-- weiblich / 18+
+    ('5a35ebf8-5b32-5eff-82d9-d1d4cc9be6c8', 0, 1, '18+', 'weiblich', 0),
+    ('55c9415b-e559-5407-b4eb-790a2e455f71', 6, 1, '18+', 'weiblich', 1),
+    ('81feb29f-fd87-518a-ab34-462e628aa354', 12, 1, '18+', 'weiblich', 2),
+    ('4fe75944-afed-5408-ad49-474690eebbb5', 18, 1.1, '18+', 'weiblich', 3),
+    ('928a1982-0ecd-5d2d-9b3a-4a267cac24a4', 24, 1.2, '18+', 'weiblich', 4),
+    ('b530c644-33be-5d4d-ad66-373ba398da98', 30, 1.3, '18+', 'weiblich', 5),
+    ('9906cdd0-636b-5963-b774-f70094e8aebb', 36, 1.4, '18+', 'weiblich', 6),
+    ('a56cbad4-e797-5789-8522-22a56f24e9e7', 42, 1.5, '18+', 'weiblich', 7),
+    ('4243e943-62d5-5cd6-a247-43a29fff9e38', 48, 1.6, '18+', 'weiblich', 8),
+    ('536a0ccf-e5ef-51a6-8c95-61c7f438fa02', 54, 1.7, '18+', 'weiblich', 9),
+    ('fdf4ea33-0935-5d62-a818-77b3503b0fdd', 60, 1.8, '18+', 'weiblich', 10),
+    ('ea2761d7-cf8f-5b66-bcd2-cf5e2cf219ca', 66, 1.9, '18+', 'weiblich', 11),
+    ('b017375c-23c7-5df5-b804-85371252d99c', 72, 2, '18+', 'weiblich', 12),
+    ('fb5927c2-1478-5e29-8b8a-c7d70605f4e7', 78, 2.1, '18+', 'weiblich', 13),
+    ('06ea62ff-cf89-519d-aabe-6e9648f789db', 84, 2.2, '18+', 'weiblich', 14),
+    ('63182833-450e-53e2-8257-3cb843a78883', 90, 2.3, '18+', 'weiblich', 15),
+    ('c65c6ea9-448f-5567-a982-9b25cf2fcae9', 96, 2.4, '18+', 'weiblich', 16),
+    ('cecf962c-925f-56f9-aa7b-d6a4648bd773', 102, 2.5, '18+', 'weiblich', 17),
+    ('7cf3845b-de7a-5a10-93ab-6ea6bd21c9a9', 108, 2.6, '18+', 'weiblich', 18),
+    ('30a5db5b-c54e-522c-92e9-0939b114b259', 114, 2.7, '18+', 'weiblich', 19),
+    ('418341b4-9757-5ee4-aae6-85bdd31e52ff', 120, 2.8, '18+', 'weiblich', 20),
+    ('ddc294bc-515b-5379-ad6c-31f0f9feabe2', 126, 2.9, '18+', 'weiblich', 21),
+    ('4dfdfb29-2085-5b22-8960-760520107bb4', 132, 3, '18+', 'weiblich', 22),
+    ('d3405da2-4e3e-5d6c-985a-8b2541666414', 138, 3.1, '18+', 'weiblich', 23),
+    ('19327768-3d10-5a25-9388-2496a25ff7f7', 144, 3.2, '18+', 'weiblich', 24),
+    ('3be7ad3d-e3c7-5b0d-a3df-90cbbb080b81', 150, 3.3, '18+', 'weiblich', 25),
+    ('4740e009-d891-5a1c-8a02-1d011c0f14ff', 156, 3.4, '18+', 'weiblich', 26),
+    ('a2db49df-1ce3-5fd2-b441-42c638f811c3', 162, 3.5, '18+', 'weiblich', 27),
+    ('c7c40e20-b8c4-510d-b069-c2ca45fb66d4', 168, 3.6, '18+', 'weiblich', 28),
+    ('64da5857-3b4b-53d6-99aa-5cb16bd7984d', 174, 3.7, '18+', 'weiblich', 29),
+    ('396ef82a-e248-52a2-b80f-c6c825db0dab', 180, 3.8, '18+', 'weiblich', 30),
+    ('9b2fb137-7b28-5262-9606-02d8dc9bd084', 186, 3.9, '18+', 'weiblich', 31),
+    ('e84eef72-b4ef-5f4a-a370-5f550d577528', 192, 4, '18+', 'weiblich', 32),
+    ('979783e1-2e3c-5c3c-a38d-9978316fcb50', 198, 4.1, '18+', 'weiblich', 33),
+    ('46200a46-7293-5430-bf26-fed0dcb22b7d', 204, 4.2, '18+', 'weiblich', 34),
+    ('3d522561-8aa2-59ad-b359-e7aba0f5d8ec', 210, 4.3, '18+', 'weiblich', 35),
+    ('4b6ea7ed-0ceb-5788-a999-799b5c6ca89b', 216, 4.4, '18+', 'weiblich', 36),
+    ('6fd784a8-05b4-5f5d-9682-ee0742b022a3', 222, 4.5, '18+', 'weiblich', 37),
+    ('721465df-0b13-5916-9421-b9c951017b9c', 228, 4.6, '18+', 'weiblich', 38),
+    ('f7f7de00-e88c-57c9-b151-b596d5448ff2', 234, 4.7, '18+', 'weiblich', 39),
+    ('7014311e-c812-5fea-8f57-cbb1bca2d183', 240, 4.8, '18+', 'weiblich', 40),
+    ('c0600bb7-d16b-5fb0-a74f-5063af384b36', 246, 4.9, '18+', 'weiblich', 41),
+    ('db31a7b7-7cd9-5e72-b698-a870170a8709', 252, 5, '18+', 'weiblich', 42),
+    ('a3cfcab2-8075-576e-9480-d1880f78dc56', 258, 5.1, '18+', 'weiblich', 43),
+    ('99514f8c-98df-5565-900b-d24bfd105e44', 264, 5.2, '18+', 'weiblich', 44),
+    ('edd4e63b-68a7-55ba-944c-7c1d6a7ef12c', 270, 5.3, '18+', 'weiblich', 45),
+    ('9e82a855-f60a-5c99-8803-4ca831e61743', 276, 5.4, '18+', 'weiblich', 46),
+    ('37b1df1b-ca53-5561-a05b-4940cc422572', 282, 5.5, '18+', 'weiblich', 47),
+    ('d8722888-014b-522c-82aa-edc4531364b0', 288, 5.6, '18+', 'weiblich', 48),
+    ('348e8b5f-fa6e-5567-b207-5b8366f08cd8', 294, 5.7, '18+', 'weiblich', 49),
+    ('a1808f15-d4a0-5ada-9df7-3b9fc3374713', 300, 5.8, '18+', 'weiblich', 50),
+    ('bcf7a05c-3d97-58d2-9b25-0d2d7dd7b719', 306, 5.9, '18+', 'weiblich', 51),
+    ('28f9a503-a9d6-5e74-9536-9f93d24b2ce2', 312, 6, '18+', 'weiblich', 52);
+ 
 --
 -- Data for Name: points_table; Type: TABLE DATA; Schema: public; Owner: -
 --

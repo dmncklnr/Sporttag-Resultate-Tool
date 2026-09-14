@@ -10,8 +10,8 @@ export async function POST(req) {
         // Schüler, Notenskala, Resultate laden
         const [students, grades, results] = await Promise.all([
             sql`SELECT id, age_category, gender FROM students`,
-            sql`SELECT points_min, grade, gender, age_category FROM grades_table`,
-            sql`SELECT student_id, points, grade, skipped FROM results`
+            sql`SELECT average_points_per_category, grade, gender, age_category FROM grades_table`,
+            sql`SELECT student_id, points, skipped FROM results`
         ]);
 
         if (!students || !grades || !results) {
@@ -25,27 +25,34 @@ export async function POST(req) {
             return acc;
         }, {});
 
+        // Notenskala nach Geschlecht & Alterskategorie gruppieren, höchste Schwelle zuerst
+        const gradeScales = grades.reduce((acc, g) => {
+            const key = `${g.gender}|${g.age_category}`;
+            if (!acc[key]) acc[key] = [];
+            acc[key].push({ threshold: Number(g.average_points_per_category), grade: g.grade });
+            return acc;
+        }, {});
+        Object.values(gradeScales).forEach(scale => scale.sort((a, b) => b.threshold - a.threshold));
+
         const updates = [];
 
         for (const student of students) {
-            const { id } = student;
+            const { id, gender, age_category } = student;
             const studentResults = resultMap[id] || [];
 
-            // Nur gültige Punkte summieren
-            const totalPoints = studentResults
-                .filter(r => r.points !== null && r.skipped !== true)
-                .reduce((sum, r) => sum + Number(r.points), 0);
+            // Nur absolvierte Disziplinen berücksichtigen
+            const participated = studentResults.filter(r => r.points !== null && r.skipped !== true);
 
-            // Nur vorhandene Noten berücksichtigen
-            const validGrades = studentResults
-                .filter(r => r.grade !== null)
-                .map(r => r.grade);
+            const totalPoints = participated.reduce((sum, r) => sum + Number(r.points), 0);
 
             let finalGrade = 1;
 
-            if (validGrades.length > 0) {
-                const avg = validGrades.reduce((sum, g) => sum + g, 0) / validGrades.length;
-                finalGrade = Math.round(avg * 4) / 4;
+            if (participated.length > 0) {
+                // Durchschnittspunkte pro absolvierter Disziplin → Note aus Notenskala
+                const avgPoints = totalPoints / participated.length;
+                const scale = gradeScales[`${gender}|${age_category}`] || [];
+                const match = scale.find(s => s.threshold <= avgPoints);
+                if (match) finalGrade = match.grade;
             }
 
             updates.push({ id, grade: finalGrade, total_points: totalPoints });

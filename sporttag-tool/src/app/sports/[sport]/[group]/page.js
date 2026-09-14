@@ -1,49 +1,117 @@
 "use client";
 
 import { useEffect, useState, useCallback, useRef } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { Loader2, CheckCircle, ClipboardList } from "lucide-react";
+import { useParams } from "next/navigation";
+import { Loader2, CheckCircle, ClipboardList, AlertCircle, ChevronRight } from "lucide-react";
 import BackButton from "@/app/components/BackButton";
 
 
-const UnsavedChangesModal = ({ isOpen, onClose, onSave, isSaving, saveError }) => {
-    if (!isOpen) return null;
+// Spielraum unter- und oberhalb der Punkteskala, damit auch extrem schwache
+// oder extrem starke Leistungen eingegeben werden können
+const LIMIT_TOLERANCE = 20;
+
+const isEmpty = (value) => value === "" || value === null || value === undefined;
+
+// Nur anwesende Schüler, die nicht als Helfer eingeteilt sind, erfassen Resultate
+const isActiveStudent = (student) => student.present_bool === true && !student.assistant_bool;
+
+// Prüft, ob ein eingegebener Wert ausserhalb des erlaubten Bereichs liegt.
+// Leere Felder werden separat als fehlend erkannt.
+const isOutOfRange = (value, limits) => {
+    if (!limits || isEmpty(value)) return false;
+    const numeric = parseFloat(value);
+    if (isNaN(numeric)) return true;
+    return numeric < limits.min || numeric > limits.max;
+};
+
+// Dauerhafter Hinweis statt Popup: bleibt sichtbar, solange Änderungen offen
+// sind, blockiert aber nichts. Lässt sich auf das blosse Symbol einklappen und
+// verschwindet, sobald gespeichert wurde.
+const UnsavedBanner = ({ hasChanges, saved, isSaving, saveError, onSave }) => {
+    // Bleibt über Ein-/Ausblenden hinweg erhalten: einmal eingeklappt, bleibt
+    // der Hinweis für die restliche Sitzung klein.
+    const [collapsed, setCollapsed] = useState(false);
+
+    if (!hasChanges && !saved) return null;
+
+    const isConfirmation = saved && !hasChanges;
+    // Fehlermeldungen immer ausklappen, sonst wären sie nicht lesbar
+    const expanded = !collapsed || !!saveError;
+
+    const tone = isConfirmation
+        ? { border: "border-green-300", bg: "bg-green-50/90", text: "text-green-800", icon: "text-green-600" }
+        : { border: "border-amber-400", bg: "bg-amber-50/90", text: "text-amber-900", icon: "text-amber-600" };
+
+    const Icon = isConfirmation ? CheckCircle : AlertCircle;
+    const label = isConfirmation ? "Alle Änderungen gespeichert" : "Nicht gespeicherte Änderungen";
 
     return (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/30 backdrop-blur-sm z-50 px-4 transition-opacity duration-300 ease-in-out">
-            <div className="bg-white w-full max-w-md p-6 rounded-2xl shadow-xl border border-gray-200">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">
-                    Ungespeicherte Änderungen
-                </h2>
-                <p className="text-gray-700 mb-6">
-                    Es gibt ungespeicherte Änderungen auf dieser Seite. Möchten Sie speichern, bevor Sie fortfahren?
-                </p>
-                {saveError && (
-                    <p className="text-red-600 text-sm mb-4">{saveError}</p>
-                )}
-                <div className="flex justify-end gap-4">
-                    <button
-                        onClick={onClose}
-                        className="px-4 py-2 text-gray-700 hover:text-gray-900 transition-colors"
-                    >
-                        Abbrechen
-                    </button>
-                    <button
-                        onClick={!isSaving ? onSave : undefined}
-                        disabled={isSaving}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50"
-                    >
-                        {isSaving ? "Speichert..." : "Speichern und fortfahren"}
-                    </button>
+        <div
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none fixed top-4 right-4 z-50 flex justify-end"
+        >
+            {expanded ? (
+                <div
+                    className={`pointer-events-auto w-[calc(100vw-2rem)] sm:w-auto sm:max-w-md rounded-xl border px-4 py-3 shadow-lg shadow-black/20 backdrop-blur-md transition-colors duration-300 ${tone.border} ${tone.bg}`}
+                >
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                        <div className="flex items-center gap-2">
+                            <Icon size={18} className={`shrink-0 ${tone.icon}`} />
+                            <span className={`text-sm font-medium ${tone.text}`}>{label}</span>
+                        </div>
+
+                        <div className="flex items-center justify-end gap-1">
+                            {hasChanges && (
+                                <button
+                                    onClick={onSave}
+                                    disabled={isSaving}
+                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-amber-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {isSaving ? (
+                                        <>
+                                            <Loader2 className="animate-spin" size={16} />
+                                            Speichern...
+                                        </>
+                                    ) : (
+                                        "Jetzt speichern"
+                                    )}
+                                </button>
+                            )}
+
+                            {!saveError && (
+                                <button
+                                    onClick={() => setCollapsed(true)}
+                                    aria-label="Hinweis einklappen"
+                                    title="Einklappen"
+                                    className={`shrink-0 rounded-md p-1 transition-colors hover:bg-black/5 ${tone.icon}`}
+                                >
+                                    <ChevronRight size={18} />
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    {saveError && !isSaving && (
+                        <p className="mt-2 text-sm text-red-700">{saveError}</p>
+                    )}
                 </div>
-            </div>
+            ) : (
+                <button
+                    onClick={() => setCollapsed(false)}
+                    aria-label={`${label} — Hinweis ausklappen`}
+                    title={label}
+                    className={`pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border shadow-lg shadow-black/20 backdrop-blur-md transition-colors duration-300 hover:brightness-95 ${tone.border} ${tone.bg}`}
+                >
+                    <Icon size={20} className={tone.icon} />
+                </button>
+            )}
         </div>
     );
 };
 
 export default function GroupResults() {
     const {sport, group} = useParams();
-    const router = useRouter();
     const groupKeys = group.split(",");
 
 
@@ -63,13 +131,12 @@ export default function GroupResults() {
     const [openAccordion, setOpenAccordion] = useState(null);
     const storageKey = `sportresults_${sport}_${group}`;
 
-    const [showUnsavedModal, setShowUnsavedModal] = useState(false);
-    const [pendingAction, setPendingAction] = useState(null);
     const [hasChanges, setHasChanges] = useState(false);
     const [saveError, setSaveError] = useState("");
+    // Leere Pflichtfelder erst nach einem Speicherversuch markieren
+    const [showMissing, setShowMissing] = useState(false);
 
     const savedTimeoutRef = useRef(null);
-    const didPushStateRef = useRef(false);
 
     const [sportConfig, setSportConfig] = useState({
         attempts: 4,
@@ -246,9 +313,81 @@ export default function GroupResults() {
         return [...base, ...Array(length - base.length).fill(fillValue)];
     };
 
+    // Erlaubter Wertebereich je Geschlecht, abgeleitet aus der Punkteskala der Sportart plus Spielraum
+    const getLimitsForGender = useCallback((gender) => {
+        const entry = pointsData.find(p => p.gender === gender);
+        if (!entry?.data?.length) return null;
+
+        let min = Infinity;
+        let max = -Infinity;
+
+        for (const row of entry.data) {
+            const performance = parseFloat(row.performance);
+            if (isNaN(performance)) continue;
+            if (performance < min) min = performance;
+            if (performance > max) max = performance;
+        }
+
+        if (min === Infinity) return null;
+
+        // Rundung verhindert Gleitkomma-Artefakte wie 28.300000000000001; negative Leistungen gibt es nicht
+        const round = (n) => Math.round(n * 100) / 100;
+        return {
+            min: round(Math.max(0, min - LIMIT_TOLERANCE)),
+            max: round(max + LIMIT_TOLERANCE),
+        };
+    }, [pointsData]);
+
+    // Alle Felder prüfen: Pflichtfelder ausgefüllt und Werte im erlaubten Bereich
+    const validateValues = useCallback(() => {
+        const missing = [];
+        const invalid = [];
+        const numAttempts = sportConfig.attempts || 3;
+
+        for (const student of students) {
+            if (!isActiveStudent(student) || skippedStudents[student.id]) continue;
+
+            const stored = sportConfig.checkFails
+                ? (attemptHeights[student.id] ?? [])
+                : (scores[student.id] ?? []);
+            const values = Array.from({ length: numAttempts }, (_, i) => stored[i]);
+
+            if (values.some(isEmpty)) {
+                missing.push(`${student.name} ${student.surname}`);
+            }
+
+            const limits = getLimitsForGender(student.gender);
+            if (!limits) continue;
+
+            for (const value of values) {
+                if (isOutOfRange(value, limits)) {
+                    invalid.push(
+                        `${student.name} ${student.surname}: ${value} ${sportConfig.unit} ` +
+                        `(erlaubt ${limits.min}–${limits.max} ${sportConfig.unit})`
+                    );
+                }
+            }
+        }
+
+        return { missing, invalid };
+    }, [students, skippedStudents, attemptHeights, scores, sportConfig, getLimitsForGender]);
+
     const saveResults = useCallback(async (onComplete) => {
         setSaved(false);
         setSaveError("");
+
+        // Fehlende und unrealistische Werte abfangen, bevor daraus Punkte und Noten berechnet werden
+        const { missing, invalid } = validateValues();
+        setShowMissing(missing.length > 0);
+
+        if (missing.length > 0 || invalid.length > 0) {
+            const messages = [];
+            if (missing.length > 0) messages.push(`Fehlende Werte`);
+            if (invalid.length > 0) messages.push(`Unrealistische Werte: ${invalid.join(" · ")}`);
+            setSaveError(messages.join(" — "));
+            return;
+        }
+
         setIsSaving(true);
         if (savedTimeoutRef.current) clearTimeout(savedTimeoutRef.current);
 
@@ -286,7 +425,7 @@ export default function GroupResults() {
             setSaveError(error.message || "Fehler beim Speichern");
             setIsSaving(false);
         }
-    }, [students, sport, group, skippedStudents, attemptHeights, results, scores, sportConfig]);
+    }, [students, sport, group, skippedStudents, attemptHeights, results, scores, sportConfig, validateValues]);
 
     const handleInputChange = (studentId, index, value, type) => {
         const setter = type === "height" ? setAttemptHeights : setScores;
@@ -319,21 +458,42 @@ export default function GroupResults() {
 
     const renderInputFields = (student, type) => {
     const numAttempts = sportConfig.attempts || 3;
+    const limits = getLimitsForGender(student.gender);
     const values = type === "height"
         ? (attemptHeights[student.id] ?? Array(numAttempts).fill(""))
         : (scores[student.id] ?? Array(numAttempts).fill(""));
 
-        return Array.from({ length: numAttempts }, (_, index) => (
+        return Array.from({ length: numAttempts }, (_, index) => {
+            const skipped = !!skippedStudents[student.id];
+            const missing = showMissing && !skipped && isEmpty(values[index]);
+            const invalid = missing || isOutOfRange(values[index], limits);
+
+            return (
             <div key={index} className="flex items-center gap-2">
                 <span className="font-semibold">{index + 1}.</span>
                 <input
                     type="number"
                     step="0.01"
-                    className="w-24 px-3 py-2 text-center border border-blue-600 rounded-md placeholder-blue-600 text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    value={values[index] || ""}
+                    required={!skipped}
+                    min={limits?.min}
+                    max={limits?.max}
+                    className={`w-24 px-3 py-2 text-center border rounded-md text-gray-900 shadow-sm focus:outline-none focus:ring-2 ${
+                        invalid
+                            ? "border-red-600 bg-red-50 placeholder-red-600 focus:ring-red-500"
+                            : "border-blue-600 placeholder-blue-600 focus:ring-blue-500"
+                    }`}
+                    value={values[index] ?? ""}
                     onChange={(e) => handleInputChange(student.id, index, e.target.value, type)}
-                    disabled={!!skippedStudents[student.id]}
-                    title={skippedStudents[student.id] ? "Nicht teilgenommen" : ""}
+                    disabled={skipped}
+                    title={
+                        skipped
+                            ? "Nicht teilgenommen"
+                            : missing
+                                ? "Pflichtfeld"
+                            : limits
+                                ? `Erlaubt: ${limits.min}–${limits.max} ${sportConfig.unit}`
+                                : ""
+                    }
                 />
                 {sportConfig.unit}
                 {type === "height" && (
@@ -349,7 +509,8 @@ export default function GroupResults() {
                     </>
                 )}
             </div>
-        ));
+            );
+        });
     };
 
     useEffect(() => {
@@ -363,10 +524,8 @@ export default function GroupResults() {
 
     useEffect(() => {
         const result = students.filter(student => {
-            const present = student.present_bool === true;
-            const notHelper = !student.assistant_bool;
             const matches = !searchQuery || `${student.name} ${student.surname}`.toLowerCase().includes(searchQuery.toLowerCase());
-            return present && notHelper && matches;
+            return isActiveStudent(student) && matches;
         });
 
         result.sort((a, b) => {
@@ -378,84 +537,22 @@ export default function GroupResults() {
         setFilteredStudents(result);
     }, [searchQuery, students]);
 
-    // Push a single history entry when unsaved changes first appear so the
-    // popstate handler can intercept the back button. Only push once — not on
-    // every re-render — to avoid stacking duplicate history entries.
-    useEffect(() => {
-        if (hasChanges && students.length > 0) {
-            if (!didPushStateRef.current) {
-                history.pushState(null, document.title, window.location.href);
-                didPushStateRef.current = true;
-            }
-        } else {
-            didPushStateRef.current = false;
-        }
-    }, [hasChanges, students.length]);
-
+    // Beim Schliessen oder Neuladen des Tabs warnt der Browser selbst. Das ist
+    // die einzige Stelle, an der ein Hinweis echten Datenverlust verhindert.
+    // Navigation innerhalb der App wird bewusst nicht mehr unterbrochen —
+    // dafür ist der dauerhafte Banner da.
     useEffect(() => {
         const handleBeforeUnload = (e) => {
             if (hasChanges && students.length > 0 && !saved) {
                 e.preventDefault();
                 e.returnValue = "";
-                setShowUnsavedModal(true);
-                setPendingAction('reload');
                 return "";
             }
         };
 
-        const handleClick = (e) => {
-            const anchor = e.target.closest('a');
-            if (anchor && anchor.href && hasChanges && students.length > 0 && !saved) {
-                e.preventDefault();
-                setShowUnsavedModal(true);
-                setPendingAction(anchor.href);
-            }
-        };
-
-        const handlePopState = () => {
-            if (hasChanges && students.length > 0 && !saved) {
-                history.pushState(null, document.title, window.location.href);
-                setShowUnsavedModal(true);
-                setPendingAction('back');
-            }
-        };
-
         window.addEventListener("beforeunload", handleBeforeUnload);
-        document.addEventListener("click", handleClick);
-        window.addEventListener("popstate", handlePopState);
-
-        return () => {
-            window.removeEventListener("beforeunload", handleBeforeUnload);
-            document.removeEventListener("click", handleClick);
-            window.removeEventListener("popstate", handlePopState);
-        };
-    }, [hasChanges, students, saved]);
-
-    const handleSaveAndContinue = () => {
-        saveResults(() => {
-            setShowUnsavedModal(false);
-            setPendingAction(null);
-
-            if (pendingAction === 'reload') {
-                window.location.reload();
-            } else if (pendingAction === 'back') {
-                window.history.back();
-            } else if (typeof pendingAction === 'string') {
-                const isExternal = !pendingAction.startsWith("/") && !pendingAction.includes(window.location.origin);
-                if (!isExternal) {
-                    router.push(pendingAction);
-                } else {
-                    window.location.href = pendingAction;
-                }
-            }
-        });
-    };
-
-
-    const handleCancelSave = () => {
-        setShowUnsavedModal(false);
-        setPendingAction(null);
-    };
+        return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+    }, [hasChanges, students.length, saved]);
 
     return (
         <div className="wrapper-container p-4">
@@ -556,9 +653,6 @@ export default function GroupResults() {
                                 'Ergebnisse speichern'
                             )}
                         </button>
-                        {saveError && !isSaving && (
-                            <p className="mt-2 text-sm text-red-600">{saveError}</p>
-                        )}
                     </div>
                 )}
             </div>
@@ -706,13 +800,13 @@ export default function GroupResults() {
                 </div>
             )}
 
-            {/* Unsaved Changes Modal */}
-            <UnsavedChangesModal
-                isOpen={showUnsavedModal}
-                onClose={handleCancelSave}
-                onSave={handleSaveAndContinue}
+            {/* Dauerhafter Hinweis auf ungespeicherte Änderungen */}
+            <UnsavedBanner
+                hasChanges={(hasChanges || !!saveError) && students.length > 0}
+                saved={saved}
                 isSaving={isSaving}
                 saveError={saveError}
+                onSave={() => saveResults()}
             />
 
 
