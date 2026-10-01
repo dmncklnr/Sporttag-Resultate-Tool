@@ -4,25 +4,15 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams } from "next/navigation";
 import { Loader2, CheckCircle, ClipboardList, AlertCircle, ChevronRight } from "lucide-react";
 import BackButton from "@/app/components/BackButton";
+import {
+    getLimitsFromPerformances,
+    isEmptyValue as isEmpty,
+    isOutOfRange,
+} from "@/app/lib/resultLimits";
 
-
-// Spielraum unter- und oberhalb der Punkteskala, damit auch extrem schwache
-// oder extrem starke Leistungen eingegeben werden können
-const LIMIT_TOLERANCE = 20;
-
-const isEmpty = (value) => value === "" || value === null || value === undefined;
 
 // Nur anwesende Schüler, die nicht als Helfer eingeteilt sind, erfassen Resultate
 const isActiveStudent = (student) => student.present_bool === true && !student.assistant_bool;
-
-// Prüft, ob ein eingegebener Wert ausserhalb des erlaubten Bereichs liegt.
-// Leere Felder werden separat als fehlend erkannt.
-const isOutOfRange = (value, limits) => {
-    if (!limits || isEmpty(value)) return false;
-    const numeric = parseFloat(value);
-    if (isNaN(numeric)) return true;
-    return numeric < limits.min || numeric > limits.max;
-};
 
 // Dauerhafter Hinweis statt Popup: bleibt sichtbar, solange Änderungen offen
 // sind, blockiert aber nichts. Lässt sich auf das blosse Symbol einklappen und
@@ -99,7 +89,7 @@ const UnsavedBanner = ({ hasChanges, saved, isSaving, saveError, onSave }) => {
             ) : (
                 <button
                     onClick={() => setCollapsed(false)}
-                    aria-label={`${label} — Hinweis ausklappen`}
+                    aria-label={`${label}, Hinweis ausklappen`}
                     title={label}
                     className={`pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border shadow-lg shadow-black/20 backdrop-blur-md transition-colors duration-300 hover:brightness-95 ${tone.border} ${tone.bg}`}
                 >
@@ -318,24 +308,7 @@ export default function GroupResults() {
         const entry = pointsData.find(p => p.gender === gender);
         if (!entry?.data?.length) return null;
 
-        let min = Infinity;
-        let max = -Infinity;
-
-        for (const row of entry.data) {
-            const performance = parseFloat(row.performance);
-            if (isNaN(performance)) continue;
-            if (performance < min) min = performance;
-            if (performance > max) max = performance;
-        }
-
-        if (min === Infinity) return null;
-
-        // Rundung verhindert Gleitkomma-Artefakte wie 28.300000000000001; negative Leistungen gibt es nicht
-        const round = (n) => Math.round(n * 100) / 100;
-        return {
-            min: round(Math.max(0, min - LIMIT_TOLERANCE)),
-            max: round(max + LIMIT_TOLERANCE),
-        };
+        return getLimitsFromPerformances(entry.data.map(row => row.performance));
     }, [pointsData]);
 
     // Alle Felder prüfen: Pflichtfelder ausgefüllt und Werte im erlaubten Bereich
@@ -384,7 +357,7 @@ export default function GroupResults() {
             const messages = [];
             if (missing.length > 0) messages.push(`Fehlende Werte`);
             if (invalid.length > 0) messages.push(`Unrealistische Werte: ${invalid.join(" · ")}`);
-            setSaveError(messages.join(" — "));
+            setSaveError(messages.join(", "));
             return;
         }
 
@@ -537,10 +510,6 @@ export default function GroupResults() {
         setFilteredStudents(result);
     }, [searchQuery, students]);
 
-    // Beim Schliessen oder Neuladen des Tabs warnt der Browser selbst. Das ist
-    // die einzige Stelle, an der ein Hinweis echten Datenverlust verhindert.
-    // Navigation innerhalb der App wird bewusst nicht mehr unterbrochen —
-    // dafür ist der dauerhafte Banner da.
     useEffect(() => {
         const handleBeforeUnload = (e) => {
             if (hasChanges && students.length > 0 && !saved) {

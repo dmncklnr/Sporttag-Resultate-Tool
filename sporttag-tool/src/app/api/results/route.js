@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 import sql from "../../lib/db";
 import { requireAnyRole } from "@/app/lib/auth";
+import { getLimitsFromPerformances, isOutOfRange } from "@/app/lib/resultLimits";
 
 function toArray(value) {
     if (!value) return [];
@@ -43,40 +44,112 @@ function getBestResult(scoresRaw, heightsRaw, resultsRaw, config) {
     return distances.length > 0 ? Math.max(...distances) : 0;
 }
 
-async function fetchPointsForStudents(students, sport, sportConfig) {
-    const byGender = {};
-    for (const { studentId, gender, bestResult } of students) {
-        if (!byGender[gender]) byGender[gender] = [];
-        byGender[gender].push({ studentId, bestResult });
-    }
+// from the DB, not from the request body
+async function fetchSportConfig(sport) {
+    const rows = await sql`
+        SELECT attempts, check_fail, time_measure, mesure_unit_short
+        FROM sports
+        WHERE code = ${sport}
+        LIMIT 1
+    `;
 
-    const pointMap = new Map();
+    if (!rows || rows.length === 0) return null;
 
-    for (const [gender, group] of Object.entries(byGender)) {
-        const timeMeasure = sportConfig.time_measure;
+    const row = rows[0];
+    return {
+        attempts:     row.attempts,
+        checkFails:   row.check_fail,
+        time_measure: row.time_measure,
+        unit:         row.mesure_unit_short ?? "",
+    };
+}
 
+async function fetchPointRowsByGender(sport, genders) {
+    const rowsByGender = new Map();
+
+    for (const gender of genders) {
         const rows = await sql`
             SELECT performance, points
             FROM points_table
             WHERE gender     = ${gender}
             AND   sport_code = ${sport}
-            ORDER BY performance ${timeMeasure ? sql`ASC` : sql`DESC`}
         `;
 
-        for (const { studentId, bestResult } of group) {
-            if (bestResult === 0) {
-                pointMap.set(studentId, null);
-                continue;
+        rowsByGender.set(gender, rows.map(r => ({
+            performance: Number(r.performance),
+            points:      r.points,
+        })));
+    }
+
+    return rowsByGender;
+}
+
+function buildLimitsByGender(rowsByGender) {
+    const limitsByGender = new Map();
+
+    for (const [gender, rows] of rowsByGender) {
+        limitsByGender.set(gender, getLimitsFromPerformances(rows.map(r => r.performance)));
+    }
+
+    return limitsByGender;
+}
+
+function findInvalidValues(validStudents, limitsByGender, sportConfig, attemptHeights, scores) {
+    const invalid = [];
+
+    for (const { student, info, isSkipped } of validStudents) {
+        if (isSkipped) continue;
+
+        const limits = limitsByGender.get(info.gender);
+        if (!limits) continue;
+
+        const values = sportConfig.checkFails
+            ? toArray(attemptHeights[student.id])
+            : toArray(scores[student.id]);
+
+        for (const value of values) {
+            if (isOutOfRange(value, limits)) {
+                invalid.push(
+                    `${info.name} ${info.surname}: ${value} ${sportConfig.unit} ` +
+                    `(erlaubt ${limits.min}–${limits.max} ${sportConfig.unit})`
+                );
             }
-
-            const match = rows.find(row =>
-                timeMeasure
-                    ? row.performance >= bestResult
-                    : row.performance <= bestResult
-            );
-
-            pointMap.set(studentId, match ? match.points : 0);
         }
+    }
+
+    return invalid;
+}
+
+function sortScale(rows, timeMeasure) {
+    return [...rows].sort((a, b) =>
+        timeMeasure ? a.performance - b.performance : b.performance - a.performance
+    );
+}
+
+function findPoints(sortedRows, bestResult, timeMeasure) {
+    const match = sortedRows.find(row =>
+        timeMeasure
+            ? row.performance >= bestResult
+            : row.performance <= bestResult
+    );
+
+    return match ? match.points : 0;
+}
+
+function buildPointMap(pointInputs, rowsByGender, timeMeasure) {
+    const pointMap = new Map();
+
+    const scaleByGender = new Map(
+        [...rowsByGender].map(([gender, rows]) => [gender, sortScale(rows, timeMeasure)])
+    );
+
+    for (const { studentId, gender, bestResult } of pointInputs) {
+        if (bestResult === 0) {
+            pointMap.set(studentId, null);
+            continue;
+        }
+
+        pointMap.set(studentId, findPoints(scaleByGender.get(gender) ?? [], bestResult, timeMeasure));
     }
 
     return pointMap;
@@ -124,18 +197,23 @@ export async function POST(req) {
         attemptHeights   = {},
         results          = {},
         scores           = {},
-        sportConfig,
     } = body;
 
-    if (!students?.length || !sport || !sportConfig) {
+    if (!students?.length || !sport) {
         return new Response(JSON.stringify({ error: "Fehlende Parameter." }), { status: 400 });
     }
 
     try {
+        const sportConfig = await fetchSportConfig(sport);
+
+        if (!sportConfig) {
+            return new Response(JSON.stringify({ error: "Unbekannte Sportart." }), { status: 400 });
+        }
+
         const studentIds = students.map(s => s.id);
 
         const studentInfos = await sql`
-            SELECT id, gender, age_category, class_group
+            SELECT id, name, surname, gender, age_category, class_group
             FROM students
             WHERE id = ANY(${studentIds})
         `;
@@ -163,6 +241,19 @@ export async function POST(req) {
             validStudents.push({ student, info, isSkipped, bestResult });
         }
 
+        const genders = [...new Set(validStudents.map(({ info }) => info.gender))];
+        const rowsByGender = await fetchPointRowsByGender(sport, genders);
+        const limitsByGender = buildLimitsByGender(rowsByGender);
+
+        const invalid = findInvalidValues(validStudents, limitsByGender, sportConfig, attemptHeights, scores);
+
+        if (invalid.length > 0) {
+            return new Response(
+                JSON.stringify({ error: `Unrealistische Werte: ${invalid.join(" · ")}` }),
+                { status: 400 }
+            );
+        }
+
         const pointInputs = validStudents
             .filter(({ isSkipped }) => !isSkipped)
             .map(({ student, info, bestResult }) => ({
@@ -171,7 +262,7 @@ export async function POST(req) {
                 bestResult,
             }));
 
-        const pointMap = await fetchPointsForStudents(pointInputs, sport, sportConfig);
+        const pointMap = buildPointMap(pointInputs, rowsByGender, sportConfig.time_measure);
 
         const gradeLookups = validStudents
             .filter(({ isSkipped }) => !isSkipped)
