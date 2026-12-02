@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAnyRole } from "./app/lib/auth";
 
-export function middleware(req) {
+export function proxy(req) {
     const allowedRoles = req.nextUrl.pathname.startsWith("/upload")
         ? ["teacher"]
         : ["teacher", "assistant"];
@@ -21,6 +21,5 @@ export function middleware(req) {
 }
 
 export const config = {
-    runtime: "nodejs",
     matcher: ["/menu", "/sports/:path*", "/upload"],
 };
