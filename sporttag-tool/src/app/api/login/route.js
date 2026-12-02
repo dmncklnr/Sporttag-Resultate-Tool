@@ -9,6 +9,10 @@ export async function POST(req) {
     try {
         // Anmeldedaten aus dem Request auslesen
         const { username, password } = await req.json();
+        if (typeof username !== "string" || !username.trim() ||
+            typeof password !== "string" || !password) {
+            return NextResponse.json({ error: "Benutzername und Passwort erforderlich" }, { status: 400 });
+        }
 
         // Benutzer aus der Datenbank holen
         const user = await sql`

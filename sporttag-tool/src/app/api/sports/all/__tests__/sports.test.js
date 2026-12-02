@@ -1,16 +1,8 @@
-// src/app/api/sports/all/__tests__/route.test.js
+/** @jest-environment node */
 import { GET } from '../route';
-import { supabase } from '@/lib/supabaseClient';
-import { requireAnyRole } from '@/app/lib/auth';
+import sql from '@/app/lib/db';
 
-jest.mock('@/lib/supabaseClient', () => ({
-    supabase: {
-        from: jest.fn(() => ({
-            select: jest.fn().mockReturnThis(),
-            order: jest.fn(),
-        })),
-    },
-}));
+jest.mock('@/app/lib/db', () => ({ __esModule: true, default: jest.fn() }));
 
 jest.mock('@/app/lib/auth', () => ({
     requireAnyRole: jest.fn(() => ({ id: 'user123', role: 'teacher' })),
@@ -27,7 +19,7 @@ describe('GET /api/sports/all', () => {
             { id: 2, code: 'LJ', name: 'Weitsprung', svg_url: '/svg/lj.svg' },
         ];
 
-        supabase.from().order.mockResolvedValueOnce({ data: mockData, error: null });
+        sql.mockResolvedValueOnce(mockData);
 
         const req = { url: 'http://localhost/api/sports/all' };
         const res = await GET(req);
@@ -37,15 +29,12 @@ describe('GET /api/sports/all', () => {
         expect(json.data).toEqual(mockData);
     });
 
-    it('should return 500 on supabase error', async () => {
+    it('should propagate a database failure to the route error handler', async () => {
         const error = new Error('Fehler');
-        supabase.from().order.mockResolvedValueOnce({ data: null, error });
+        sql.mockRejectedValueOnce(error);
 
         const req = { url: 'http://localhost/api/sports/all' };
-        const res = await GET(req);
-        const json = await res.json();
 
-        expect(res.status).toBe(500);
-        expect(json.error).toBe(error.message);
+        await expect(GET(req)).rejects.toThrow(error);
     });
 });

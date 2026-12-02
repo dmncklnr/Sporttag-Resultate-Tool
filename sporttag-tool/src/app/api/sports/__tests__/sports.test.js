@@ -1,17 +1,8 @@
-// src/app/api/sports/__tests__/route.test.js
+/** @jest-environment node */
 import { GET } from '../route';
-import { supabase } from '@/lib/supabaseClient';
-import { requireAnyRole } from '@/app/lib/auth';
+import sql from '@/app/lib/db';
 
-jest.mock('@/lib/supabaseClient', () => ({
-    supabase: {
-        from: jest.fn(() => ({
-            select: jest.fn().mockReturnThis(),
-            eq: jest.fn().mockReturnThis(),
-            single: jest.fn(),
-        })),
-    },
-}));
+jest.mock('@/app/lib/db', () => ({ __esModule: true, default: jest.fn() }));
 
 jest.mock('@/app/lib/auth', () => ({
     requireAnyRole: jest.fn(() => ({ id: 'user123', role: 'teacher' })),
@@ -37,7 +28,7 @@ describe('GET /api/sports', () => {
             name: '100m Sprint',
         };
 
-        supabase.from().single.mockResolvedValueOnce({ data: mockData, error: null });
+        sql.mockResolvedValueOnce([mockData]);
 
         const req = { url: 'http://localhost/api/sports?sport=100M' };
         const res = await GET(req);
@@ -48,8 +39,8 @@ describe('GET /api/sports', () => {
         expect(json.data).toEqual(mockData);
     });
 
-    it('should return 500 on supabase error', async () => {
-        supabase.from().single.mockResolvedValueOnce({ data: null, error: new Error('Fehler') });
+    it('should return 500 if the sport is not found', async () => {
+        sql.mockResolvedValueOnce([]);
 
         const req = { url: 'http://localhost/api/sports?sport=100M' };
         const res = await GET(req);

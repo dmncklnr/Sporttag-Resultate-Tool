@@ -1,42 +1,21 @@
+/** @jest-environment node */
 import { POST } from '../route';
-import jwt from 'jsonwebtoken';
-import bcrypt from 'bcryptjs';
+import sql from '@/app/lib/db';
 
-jest.mock('../../../lib/supabaseClient', () => ({
-    supabase: {
-        from: jest.fn(() => ({
-            select: jest.fn().mockReturnThis(),
-            eq: jest.fn().mockReturnThis(),
-            single: jest.fn(),
-        })),
-    },
-}));
-
-const { supabase } = require('../../../lib/supabaseClient');
+jest.mock('@/app/lib/db', () => ({ __esModule: true, default: jest.fn() }));
 
 describe('Login Route', () => {
-    const mockUser = {
-        id: 'user123',
-        username: 'testuser',
-        password: bcrypt.hashSync('testpass', 10),
-        role: 'admin',
-    };
-
     beforeEach(() => {
         jest.clearAllMocks();
-        process.env.JWT_SECRET = 'testsecret';
-        process.env.NODE_ENV = 'test';
     });
 
     it('should return 400 if username or password is missing', async () => {
-        const req = {
-            json: async () => ({ username: '' }), 
-        };
+        const req = { json: async () => ({ username: '' }) };
 
         const res = await POST(req);
 
         expect(res.status).toBe(400);
-        const body = await res.json();
-        expect(body.message).toBe('Benutzername und Passwort erforderlich');
+        expect(await res.json()).toEqual({ error: 'Benutzername und Passwort erforderlich' });
+        expect(sql).not.toHaveBeenCalled();
     });
 });
