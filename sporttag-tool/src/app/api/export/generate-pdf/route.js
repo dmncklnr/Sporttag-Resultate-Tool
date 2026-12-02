@@ -1,13 +1,10 @@
 export const dynamic = 'force-dynamic';
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
-import {requireAnyRole} from "@/app/lib/auth";
+import { teacherExport } from "@/app/lib/export-audit";
 
 // Nur Lehrer dürfen PDF-Export durchführen
-export async function POST(req) {
-    const user = requireAnyRole(req, ["teacher"]);
-
-
+export const POST = teacherExport("pdf", async (req) => {
     try {
         // Daten aus dem Request extrahieren
         const { exportData, showDetails, showGrades } = await req.json();
@@ -144,8 +141,7 @@ export async function POST(req) {
                 'Content-Disposition': 'attachment; filename="rangliste.pdf"'
             }
         });
-    } catch (error) {
-        console.error("PDF Export Error:", error);
-        return Response.json({ error: error.message || "Fehler beim Generieren des PDFs" }, { status: 500 });
+    } catch {
+        return Response.json({ error: "Fehler beim Generieren des PDFs" }, { status: 500 });
     }
-}
+});

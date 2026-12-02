@@ -1,11 +1,9 @@
 export const dynamic = 'force-dynamic';
 import * as XLSX from "xlsx";
-import {requireAnyRole} from "@/app/lib/auth";
+import { teacherExport } from "@/app/lib/export-audit";
 
 // POST-Handler für Excel-Export, nur für Lehrer erlaubt
-export async function POST(req) {
-    const user = requireAnyRole(req, ["teacher"]);
-
+export const POST = teacherExport("excel", async (req) => {
     try {
         // Request-Daten extrahieren
         const { exportData, showDetails, showGrades } = await req.json();
@@ -85,8 +83,7 @@ export async function POST(req) {
                 'Content-Disposition': 'attachment; filename="rangliste.xlsx"'
             }
         });
-    } catch (error) {
-        console.error("Excel Export Error:", error);
-        return Response.json({ error: error.message || "Fehler beim Generieren der Excel-Datei" }, { status: 500 });
+    } catch {
+        return Response.json({ error: "Fehler beim Generieren der Excel-Datei" }, { status: 500 });
     }
-}
+});

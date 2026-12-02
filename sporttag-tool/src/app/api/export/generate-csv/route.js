@@ -1,10 +1,8 @@
 export const dynamic = 'force-dynamic';
-import {requireAnyRole} from "@/app/lib/auth";
+import { teacherExport } from "@/app/lib/export-audit";
 
 // Nur Lehrer dürfen diese Route nutzen
-export async function POST(req) {
-    const user = requireAnyRole(req, ["teacher"]);
-
+export const POST = teacherExport("csv", async (req) => {
     try {
         // Eingabedaten aus dem Request lesen
         const { exportData, showDetails, showGrades } = await req.json();
@@ -82,8 +80,7 @@ export async function POST(req) {
                 'Content-Disposition': 'attachment; filename="rangliste.csv"'
             }
         });
-    } catch (error) {
-        console.error("CSV Export Error:", error);
-        return Response.json({ error: error.message || "Fehler beim Generieren des CSV" }, { status: 500 });
+    } catch {
+        return Response.json({ error: "Fehler beim Generieren des CSV" }, { status: 500 });
     }
-}
+});

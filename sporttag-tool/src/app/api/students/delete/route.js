@@ -4,7 +4,15 @@ import {requireAnyRole} from "@/app/lib/auth";
 
 // Schüler einer Klasse löschen
 export async function DELETE(req) {
-    const user = requireAnyRole(req, ["teacher", "assistant"]);
+    try {
+        requireAnyRole(req, ["teacher"]);
+    } catch (error) {
+        if (error.status === 403) {
+            return Response.json({ error: "Keine Berechtigung" }, { status: 403 });
+        }
+
+        return Response.json({ error: "Nicht eingeloggt" }, { status: 401 });
+    }
     const { class_group } = await req.json();
 
     // Klasse prüfen

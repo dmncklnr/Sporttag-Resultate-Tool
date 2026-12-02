@@ -3,7 +3,15 @@ import sql from "../../../lib/db";
 import {requireAnyRole} from "@/app/lib/auth";
 
 export async function POST(req) {
-    const user = requireAnyRole(req, ["teacher", "assistant"]);
+    try {
+        requireAnyRole(req, ["teacher"]);
+    } catch (error) {
+        if (error.status === 403) {
+            return Response.json({ error: "Keine Berechtigung" }, { status: 403 });
+        }
+
+        return Response.json({ error: "Nicht eingeloggt" }, { status: 401 });
+    }
     try {
         const students = await req.json();
 
