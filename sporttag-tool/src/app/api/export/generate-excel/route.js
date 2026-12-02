@@ -1,5 +1,5 @@
 export const dynamic = 'force-dynamic';
-import * as XLSX from "xlsx";
+import writeExcelFile from "write-excel-file/node";
 import { teacherExport } from "@/app/lib/export-audit";
 
 // POST-Handler für Excel-Export, nur für Lehrer erlaubt
@@ -7,7 +7,7 @@ export const POST = teacherExport("excel", async (req) => {
     try {
         // Request-Daten extrahieren
         const { exportData, showDetails, showGrades } = await req.json();
-        const { ranglisten, titles, sportHeaders, sportUnitMap, sportNameMap } = exportData;
+        const { ranglisten, sportHeaders, sportUnitMap, sportNameMap } = exportData;
 
         // Einzelne Disziplin-Zelle formatieren
         const formatDisziplinZelle = (s, sport, sportUnitMap) => {
@@ -47,34 +47,24 @@ export const POST = teacherExport("excel", async (req) => {
             ];
         };
 
-        // Neues Excel-Arbeitsbuch erzeugen
-        const wb = XLSX.utils.book_new();
+        const headers = [
+            "Rang", "Vorname", "Nachname", "Klasse", "Totale Punkte",
+            ...(showGrades ? ["Note"] : []),
+            ...(showDetails ? sportHeaders.map(code => sportNameMap?.[code] || code) : [])
+        ];
+        const sheets = Object.entries(ranglisten)
+            .filter(([, list]) => list.length !== 0)
+            .map(([name, list]) => ({
+                sheet: name.slice(0, 31),
+                data: [headers, ...list.map((student, i) => generateExportRow(student, i, sportHeaders, sportUnitMap))]
+            }));
 
-        // Für jede Rangliste ein eigenes Tabellenblatt anlegen
-        Object.keys(ranglisten).forEach((key) => {
-            const list = ranglisten[key];
+        const sheetNames = new Set(sheets.map(({ sheet }) => sheet));
+        if (sheets.length === 0 || sheetNames.size !== sheets.length) {
+            throw new Error("Für den Excel-Export braucht es Ranglisten mit eindeutigen Tabellennamen.");
+        }
 
-            if (list.length === 0) return;
-
-            // Spaltenüberschriften
-            const headers = [
-                "Rang", "Vorname", "Nachname", "Klasse", "Totale Punkte",
-                ...(showGrades ? ["Note"] : []),
-                ...(showDetails ? sportHeaders.map(code => sportNameMap?.[code] || code) : [])
-            ];
-
-            // Datenzeilen generieren
-            const rows = list.map((s, i) => generateExportRow(s, i, sportHeaders, sportUnitMap));
-            // Sheet aus Header + Daten erstellen
-            const sheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-
-            // Sheet zur Excel-Datei hinzufügen (max. 31 Zeichen für Tabellennamen)
-            const safeSheetName = key.substring(0, 31);
-            XLSX.utils.book_append_sheet(wb, sheet, safeSheetName);
-        });
-
-        // Excel-Datei als Buffer erzeugen
-        const excelBuffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+        const excelBuffer = await writeExcelFile(sheets).toBuffer();
 
         // Excel-Datei als Download zurückgeben
         return new Response(excelBuffer, {
