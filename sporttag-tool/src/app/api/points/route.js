@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 import sql from "../../lib/db";
 import {requireAnyRole} from "@/app/lib/auth";
+import {resolveHighJumpScale} from "@/app/lib/highJumpScale";
 
 // GET-Handler: Punktetabelle für Sportart + Geschlecht abrufen
 export async function GET(req) {
@@ -28,6 +29,15 @@ export async function GET(req) {
         return new Response(JSON.stringify({ error: "Fehler bei der Abfrage" }), { status: 500 });
     }
 
-    // Erfolgreich: Punktetabelle zurückgeben
-    return new Response(JSON.stringify({ data: pointsTable }), { status: 200 });
+    if (sport !== "hoch") {
+        return new Response(JSON.stringify({ data: pointsTable }), { status: 200 });
+    }
+
+    const adultPoints = new Map(resolveHighJumpScale(pointsTable, gender, "18+")
+        .map(row => [Number(row.performance), row.points]));
+    const scale = resolveHighJumpScale(pointsTable, gender).map(row => {
+        const points18Plus = adultPoints.get(Number(row.performance));
+        return row.points === points18Plus ? row : { ...row, points18Plus };
+    });
+    return new Response(JSON.stringify({ data: scale }), { status: 200 });
 }

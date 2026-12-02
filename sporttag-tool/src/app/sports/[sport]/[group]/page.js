@@ -14,6 +14,10 @@ import {
 // Nur anwesende Schüler, die nicht als Helfer eingeteilt sind, erfassen Resultate
 const isActiveStudent = (student) => student.present_bool === true && !student.assistant_bool;
 
+function formatScalePoints({ points, points18Plus }) {
+    return points18Plus === undefined ? points : `${points} (bis 17) / ${points18Plus} (ab 18)`;
+}
+
 // Dauerhafter Hinweis statt Popup: bleibt sichtbar, solange Änderungen offen
 // sind, blockiert aber nichts. Lässt sich auf das blosse Symbol einklappen und
 // verschwindet, sobald gespeichert wurde.
@@ -682,7 +686,7 @@ export default function GroupResults() {
                                             {data.map((row, i) => (
                                                 <tr key={i} className="hover:bg-blue-50 transition-colors duration-200">
                                                     <td className="px-4 py-2">{row.performance} {sportConfig.unit}</td>
-                                                    <td className="px-4 py-2 text-right font-medium">{row.points}</td>
+                                                    <td className="px-4 py-2 text-right font-medium">{formatScalePoints(row)}</td>
                                                 </tr>
                                             ))}
                                             </tbody>
@@ -746,7 +750,7 @@ export default function GroupResults() {
                                                 {data.map((row, j) => (
                                                     <tr key={j} className="hover:bg-blue-50 transition-colors">
                                                         <td className="px-4 py-2">{row.performance} {sportConfig.unit}</td>
-                                                        <td className="px-4 py-2 text-right font-medium">{row.points}</td>
+                                                        <td className="px-4 py-2 text-right font-medium">{formatScalePoints(row)}</td>
                                                     </tr>
                                                 ))}
                                                 </tbody>

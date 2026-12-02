@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 import sql from "../../lib/db";
 import { requireAnyRole } from "@/app/lib/auth";
+import { resolveHighJumpScale } from "@/app/lib/highJumpScale";
 import { getLimitsFromPerformances, isOutOfRange } from "@/app/lib/resultLimits";
 
 function toArray(value) {
@@ -136,20 +137,24 @@ function findPoints(sortedRows, bestResult, timeMeasure) {
     return match ? match.points : 0;
 }
 
-function buildPointMap(pointInputs, rowsByGender, timeMeasure) {
+function buildPointMap(pointInputs, rowsByGender, timeMeasure, sport) {
     const pointMap = new Map();
+    const scales = new Map();
+    const highJump = sport === "hoch";
 
-    const scaleByGender = new Map(
-        [...rowsByGender].map(([gender, rows]) => [gender, sortScale(rows, timeMeasure)])
-    );
-
-    for (const { studentId, gender, bestResult } of pointInputs) {
+    for (const { studentId, gender, ageCategory, bestResult } of pointInputs) {
         if (bestResult === 0) {
             pointMap.set(studentId, null);
             continue;
         }
 
-        pointMap.set(studentId, findPoints(scaleByGender.get(gender) ?? [], bestResult, timeMeasure));
+        const scaleKey = highJump ? `${gender}|${ageCategory}` : gender;
+        if (!scales.has(scaleKey)) {
+            const rows = rowsByGender.get(gender) ?? [];
+            const scale = highJump ? resolveHighJumpScale(rows, gender, ageCategory) : rows;
+            scales.set(scaleKey, sortScale(scale, timeMeasure));
+        }
+        pointMap.set(studentId, findPoints(scales.get(scaleKey), bestResult, timeMeasure));
     }
 
     return pointMap;
@@ -259,10 +264,11 @@ export async function POST(req) {
             .map(({ student, info, bestResult }) => ({
                 studentId:   student.id,
                 gender:      info.gender,
+                ageCategory: info.age_category,
                 bestResult,
             }));
 
-        const pointMap = buildPointMap(pointInputs, rowsByGender, sportConfig.time_measure);
+        const pointMap = buildPointMap(pointInputs, rowsByGender, sportConfig.time_measure, sport);
 
         const gradeLookups = validStudents
             .filter(({ isSkipped }) => !isSkipped)
@@ -319,9 +325,17 @@ export async function POST(req) {
             const existingId = existingById[student.id];
 
             if (existingId) {
+                const { points, grade, ...attempt } = update;
+                // Saving a group can resubmit a jump whose result has not changed.
+                const retainHighJumpGrade = sql`
+                    sport = 'hoch'
+                    AND best_result IS NOT DISTINCT FROM ${attempt.best_result}
+                    AND skipped IS NOT DISTINCT FROM ${attempt.skipped}
+                `;
                 await sql`
-                    UPDATE results
-                    SET    ${sql(update)}
+                    UPDATE results SET ${sql(attempt)},
+                        points = CASE WHEN ${retainHighJumpGrade} THEN points ELSE ${points} END,
+                        grade = CASE WHEN ${retainHighJumpGrade} THEN grade ELSE ${grade} END
                     WHERE  id = ${existingId}
                 `;
             } else {
